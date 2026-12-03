@@ -66,5 +66,8 @@ async def main():
         for i2,v in enumerate(['1','2','1','1','2','1']):
             if i2<n: await ins.nth(i2).fill(v)
         await pg.evaluate("document.activeElement.blur()"); await pg.evaluate("(document.querySelector('.mx-wrap')).scrollIntoView({block:'center'})"); await shot('15_chainmx')
+        await pg.click('#b-ov'); await pg.wait_for_timeout(900)
+        await pg.evaluate("(document.querySelector('#overlay .brtbl')).scrollIntoView({block:'center'})"); await pg.wait_for_timeout(300); await shot('15c_brtable')
+        r=await pg.evaluate("(()=>{const r=document.querySelector('#overlay .brtbl').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(v=>Math.round(v*4/3))})()"); print('brtbl',r)
         await b.close()
 asyncio.run(main())

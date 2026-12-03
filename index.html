@@ -399,7 +399,7 @@ tfoot td{font-weight:700;background:var(--sunk)}
 .r26 .rl{display:flex;flex-wrap:wrap;gap:10px}
 .r26 .rc{display:flex;gap:10px;align-items:center;min-width:240px;flex:1 1 260px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px}
 .r26 .rc button{flex:none;width:64px;height:64px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:0;overflow:hidden;cursor:zoom-in}
-.r26 .rc button img{width:100%;height:100%;object-fit:contain}
+.r26 .rc button{position:relative}.r26 .rc button img{width:100%;height:100%;object-fit:contain}.r26 .rc button .n{position:absolute;right:2px;bottom:2px;font-style:normal;font-size:10px;line-height:1;padding:2px 4px;border-radius:3px;background:rgb(0 0 0 / .65);color:#fff}
 .r26 .rc .ni{flex:none;width:64px;height:64px;border-radius:6px;background:var(--sunk);display:grid;place-items:center;font-size:11px;color:var(--muted)}
 .r26 .rc .tx{font-size:12.5px;line-height:1.5;min-width:0}
 .r26 .rc .tx b{font-family:var(--f-mono);font-weight:500}
@@ -683,9 +683,9 @@ tfoot td{font-weight:700;background:var(--sunk)}
   window.claude={ use:async n=> n==='downloads'?downloads : n==='user'?user : n==='db'?(URL_?db:null) : null };
 })();
 </script>
-<script src="data.js?v=20261203b"></script>
-<script src="imgs.js?v=20261203b"></script>
-<script src="rp.js?v=20261203b"></script>
+<script src="data.js?v=20261203c"></script>
+<script src="imgs.js?v=20261203c"></script>
+<script src="rp.js?v=20261203c"></script>
 <script>
 (function(){
 const ITEMS = window.SDR_ITEMS || [];
@@ -716,7 +716,8 @@ const whenOf=it=>it.drop?it.drop+'上市':'';
 // 資料待更新說明：網頁頂端與 Excel 訂單本「總表」共用同一份清單（數字依目前資料即時計算）
 function dataNotes(web){
   const nRP=ITEMS.filter(i=>i.hasRP&&!i.rpNote).length, nSm=ITEMS.filter(i=>i.rpNote).length, nDB=ITEMS.filter(i=>i.dollBorrow).length, nSt=new Set(ITEMS.map(i=>i.style)).size;
-  return ['價格：顯示台灣建議售價（NT$），金額＝建議售價 × 件數',
+  return ['下單截止：2026/12/9（三）',
+    '價格：顯示台灣建議售價（NT$），金額＝建議售價 × 件數',
     `本次 Early Buy：27Q3Q4 換季款（간절기）${nSt} 款、${ITEMS.length} 款色，7 月上市`,
     `款式圖：原廠訂單表附圖${nDB?`；${nDB} 款色原廠沒附自己顏色的圖，借同款／線稿其他顏色（備註有寫）`:''}`,
     `實體圖：全部款式都有樣品實拍；${nRP} 款色的照片有拍到訂購色，另 ${nSm} 款色只有其他顏色的樣品照（黃字標示，僅供款式參考）`,
@@ -728,10 +729,10 @@ function dataNotes(web){
 function introHTML(it){ if(!it.intro&&!it.ov) return ''; const pts=(it.pts||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   return `<div class="pintro"><h4>商品介紹</h4><p>${esc(it.intro||it.ov)}</p>${pts?`<ul>${pts}</ul>`:''}</div>`; }
 function r26HTML(it){ const L=it.r26||[]; if(!L.length) return '';
-  const cards=L.map(r=>{ const k='__r26_'+r.style; const img=r.img?`<button type="button" data-r26="${esc(k)}" aria-label="放大 ${esc(r.style)}"><img src="${big(r.img)}" alt="${esc(r.style)}" loading="lazy"></button>`:'<span class="ni">無圖</span>';
+  const cards=L.map(r=>{ const k='__r26_'+r.style; const im0=(r.imgs||[])[0]; const img=im0?`<button type="button" data-r26="${esc(k)}" aria-label="放大 ${esc(r.style)}"><img src="${big(im0)}" alt="${esc(r.style)}" loading="lazy">${r.imgs.length>1?`<i class="n">${r.imgs.length} 色</i>`:''}</button>`:'<span class="ni">無圖</span>';
     return `<div class="rc">${img}<div class="tx"><span class="lb">${esc(r.season)}</span>${r.pre?'<span class="lb" style="background:#7f6000">同品號前代</span>':''}<br><b>${esc(r.style)}</b> ${esc(r.zh)}<br><span class="pr">建議售價 NT$${fmt(r.price)}</span></div></div>`; }).join('');
-  return `<div class="r26"><h4>26 年類似款對照</h4><div class="rl">${cards}</div><p class="nt">僅供參考款式與價格帶，圖為 26 年商品其中一色。</p></div>`; }
-ITEMS.forEach(it=>(it.r26||[]).forEach(r=>{ const k='__r26_'+r.style; if(r.img&&!BY[k]) BY[k]={id:k,style:r.style,sku:r.style+'_26',en:r.en||r.style,zh:`${r.season} 類似款 ${r.style} ${r.zh}`,color:'',photos:[r.img],phcap:[`${r.season}｜NT$${Number(r.price).toLocaleString('en-US')}`],doll:''}; }));
+  return `<div class="r26"><h4>26 年類似款對照</h4><div class="rl">${cards}</div><p class="nt">僅供參考款式與價格帶；點圖可看 26 年該款各色（DESCENTE 官方商品圖）。</p></div>`; }
+ITEMS.forEach(it=>(it.r26||[]).forEach(r=>{ const k='__r26_'+r.style; if((r.imgs||[]).length&&!BY[k]) BY[k]={id:k,style:r.style,sku:r.style,en:r.style,zh:`${r.season} 類似款 ${r.style} ${r.zh}（建議售價 NT$${Number(r.price).toLocaleString('en-US')}）`,color:'',photos:r.imgs.slice(),phcap:r.cols.map(c=>`${r.season}｜${c}`),doll:''}; }));
 const PCC=new Map();
 function pcCrop(src,b){ const key=(src.length>300?src.length+src.slice(40,120):src)+'|'+b.join(); if(PCC.has(key)) return PCC.get(key);
   const pr=new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const W=im.naturalWidth,H=im.naturalHeight, x=b[0]*W,y=b[1]*H,w=Math.max(1,(b[2]-b[0])*W),h=Math.max(1,(b[3]-b[1])*H); const c=document.createElement('canvas'); c.width=Math.round(w); c.height=Math.round(h); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,x,y,w,h,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.92)); }catch(e){ res(null); } }; im.onerror=()=>res(null); im.src=src; });
@@ -764,7 +765,9 @@ function recalcAgg(){ if(!S.chain) return; const a={}; for(const b of S.br){ con
 function curQ(){ return S.chain?(S.bq[S.cur]=S.bq[S.cur]||{}):S.qty; }
 function brId(){ return 'b'+Math.random().toString(36).slice(2,8); }
 function brStats(b){ const m=S.bq[b.id]||{}; let sty=0,qty=0,amt=0; for(const id in m){ let q=0; for(const z in m[id]) q+=m[id][z]||0; if(q){ sty++; qty+=q; amt+=q*((BY[id]&&BY[id].price)||0); } } return {sty,qty,amt}; }
-function branchTableHTML(){ if(!S.chain||!S.br.length) return ''; const rows=S.br.map(b=>{ const t=brStats(b); return `<tr><td>${esc(b.name)}</td><td class="r num">${t.sty}</td><td class="r num">${fmt(t.qty)}</td></tr>`; }).join(''); const T=totals(); return `<div class="tbl"><table><thead><tr><th>分店</th><th class="r">款色</th><th class="r">件數</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>合計</td><td class="r num">${T.sty}</td><td class="r num">${fmt(T.qty)}</td></tr></tfoot></table></div>`; }
+function branchTableHTML(){ if(!S.chain||!S.br.length) return ''; const T=totals(); const pc=(a,b)=>b?(Math.round(a/b*1000)/10).toFixed(1)+'%':'–';
+  const rows=S.br.map(b=>{ const t=brStats(b); return `<tr><td>${esc(b.name)}</td><td class="r num">${t.sty}</td><td class="r num">${fmt(t.qty)}</td><td class="r num">${pc(t.qty,T.qty)}</td><td class="r num">NT$${fmt(t.amt)}</td><td class="r num"><b>${pc(t.amt,T.amt)}</b></td></tr>`; }).join('');
+  return `<div class="tbl brtbl"><h3 style="margin:14px 0 6px;font-size:14px">各分店下單金額與佔比</h3><table><thead><tr><th>分店</th><th class="r">款色</th><th class="r">件數</th><th class="r">件數佔比</th><th class="r">零售金額</th><th class="r">金額佔比</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>合計</td><td class="r num">${T.sty}</td><td class="r num">${fmt(T.qty)}</td><td class="r num">100%</td><td class="r num">NT$${fmt(T.amt)}</td><td class="r num">100%</td></tr></tfoot></table></div>`; }
 function branchesForExport(){ return (S.chain&&S.br.length)?S.br.map(b=>({name:b.name,qty:S.bq[b.id]||{}})):null; }
 function branchesFromOrder(o){ return (o.branches&&o.branches.length)?o.branches.map(b=>({name:b.name,qty:qtyFromLines(b.lines)})):null; }
 function itemQty(id){ const m=S.qty[id]; if(!m) return 0; let t=0; for(const k in m) t+=m[k]||0; return t; }

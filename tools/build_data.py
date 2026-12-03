@@ -99,7 +99,8 @@ R26 = {
  'DS32WFSP71': [('DR32WFSP71','26FW','織紋短褲',7000,'DR32WFSP71-NAVG',1),('DR22WFSP52','26SS','泡泡紗大口袋短褲',6500,'DR22WFSP52-NAVG',0)],
  'DS32WFSP72': [('DR22WFSP41','26SS','ACMT 短褲',7800,'DR22WFSP41-BLKG',0)],
 }
-WHL_PHOTO = os.environ.get('WHL_PHOTO', '/home/claude/emers-whl-system/site/images/photo')
+# 26 年款官方商品圖：DESCENTE 韓國官網 CDN img.dk-on.com（款號＋色號完全一致才收），原圖放 tools/r26_src/<款號>-<色號>.jpg
+R26_SRC = os.path.join(ROOT, 'tools', 'r26_src')
 
 CODE_ZH = {'KP': '針織', 'TS': 'POLO', 'NS': '圓領短袖', 'PT': '長褲', 'SP': '短褲', 'BL': '外套', 'KV': '針織背心', 'SL': '無袖'}
 
@@ -190,13 +191,15 @@ for r in ws.iter_rows(min_row=6, values_only=True):
     d['intro'], d['pts'] = INTRO[style]
     r26 = []
     for st, se, zh2, pr, ph, pre in R26.get(style, []):
-        k = None
-        if ph:
-            src = os.path.join(WHL_PHOTO, ph + '.jpg')
-            if os.path.exists(src):
-                k = 'r26_' + ph
-                im, b = to_jpg(Image.open(src), 900, 88); open(os.path.join(BIG, k + '.jpg'), 'wb').write(b); RPD[k] = list(im.size)
-        r26.append({'style': st, 'season': se, 'zh': zh2, 'price': pr, 'img': k, 'pre': pre})
+        fs = sorted(glob.glob(os.path.join(R26_SRC, st + '-*.jpg')))
+        if ph: fs.sort(key=lambda f: 0 if os.path.basename(f)[:-4] == ph else 1)
+        keys, cols = [], []
+        for f in fs:
+            cc2 = os.path.basename(f)[:-4].split('-')[1]; k = 'r26_' + st + '_' + cc2
+            if k not in RPD:
+                im, b = to_jpg(Image.open(f), 900, 88); open(os.path.join(BIG, k + '.jpg'), 'wb').write(b); RPD[k] = list(im.size)
+            keys.append(k); cols.append(cc2)
+        r26.append({'style': st, 'season': se, 'zh': zh2, 'price': pr, 'imgs': keys, 'cols': cols, 'pre': pre})
     d['r26'] = r26
     if sku in dkeys:
         d['doll'] = dkeys[sku]

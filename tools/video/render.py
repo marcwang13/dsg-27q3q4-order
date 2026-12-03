@@ -123,7 +123,7 @@ def render_scene(sc):
                 d.text((768,y+6),t,font=F('Medium',36),fill=INK if tag=='現在' else MUTE); y+=96
         else:
             d.text((640,250),'祝下單順利！',font=F('Black',88),fill=INK)
-            d.text((640,380),'下單截止：＿＿月＿＿日',font=F('Bold',56),fill=GOLD)
+            d.text((640,380),'下單截止：2026/12/9（三）',font=F('Bold',56),fill=GOLD)
             d.text((640,480),'有問題請聯絡你的 DESCENTE GOLF 業務',font=F('Medium',40),fill=INK)
             d.text((644,560),'marcwang13.github.io/dsg-27q3q4-order',font=F('Regular',30),fill=MUTE)
     tmp=OUT+sid+'.tmp.mp4'
