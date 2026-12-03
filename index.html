@@ -383,6 +383,29 @@ tfoot td{font-weight:700;background:var(--sunk)}
 .zm-nav{position:absolute;inset:0;pointer-events:none;z-index:2}.zm-nav .zm-arrow{pointer-events:auto}
 .zm-cap{color:#111111;font-weight:600;white-space:nowrap}
 .zm-note{padding:6px 12px;border-top:1px solid #e6e6e6;background:#fff8e1;color:#7a4b00;font-size:12px;line-height:1.4}
+.zm-img{overflow:hidden;touch-action:none}
+.zm-img img{transition:transform .15s ease;transform-origin:50% 50%}
+.zm-img.zoomed img{cursor:grab;transition:none}.zm-img.zoomed.drag img{cursor:grabbing}
+.zm-tools{position:absolute;right:10px;bottom:10px;z-index:3;display:flex;gap:6px}
+.zm-tools button{border:0;min-width:34px;height:34px;padding:0 10px;border-radius:17px;background:rgb(17 17 17 / .72);color:#fff;font-size:16px;line-height:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 2px 8px rgb(0 0 0 / .25)}
+.zm-tools button:hover{background:#13284d}.zm-tools button.dl{font-size:12.5px;font-weight:600}
+.zm-tools .lv{min-width:46px;font-size:12px;font-variant-numeric:tabular-nums}
+.pintro{margin:10px 0 2px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--sunk)}
+.pintro h4{margin:0 0 6px;font-size:13px;letter-spacing:.04em;color:var(--muted)}
+.pintro p{margin:0 0 6px;font-size:14px;line-height:1.65}
+.pintro ul{margin:0;padding-left:1.1em;font-size:13px;line-height:1.7;color:var(--fg)}
+.r26{margin:10px 0 2px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px}
+.r26 h4{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:600}
+.r26 .rl{display:flex;flex-wrap:wrap;gap:10px}
+.r26 .rc{display:flex;gap:10px;align-items:center;min-width:240px;flex:1 1 260px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px}
+.r26 .rc button{flex:none;width:64px;height:64px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:0;overflow:hidden;cursor:zoom-in}
+.r26 .rc button img{width:100%;height:100%;object-fit:contain}
+.r26 .rc .ni{flex:none;width:64px;height:64px;border-radius:6px;background:var(--sunk);display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.r26 .rc .tx{font-size:12.5px;line-height:1.5;min-width:0}
+.r26 .rc .tx b{font-family:var(--f-mono);font-weight:500}
+.r26 .rc .tx .pr{font-family:var(--f-mono)}
+.r26 .rc .tx .lb{display:inline-block;font-size:11px;padding:0 6px;border-radius:3px;background:#13284d;color:#fff;margin-right:4px}
+.r26 .nt{margin:6px 0 0;font-size:11.5px;color:var(--muted)}
 .zm-img .none{position:absolute;inset:0;display:grid;place-items:center;color:#888}
 .zm-x{position:absolute;top:8px;right:8px;z-index:2;border:0;width:32px;height:32px;border-radius:50%;background:rgb(0 0 0 / .55);color:#fff;font-size:18px;line-height:1}
 .zm-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid #e6e6e6;color:#222;font-size:12px}
@@ -660,9 +683,9 @@ tfoot td{font-weight:700;background:var(--sunk)}
   window.claude={ use:async n=> n==='downloads'?downloads : n==='user'?user : n==='db'?(URL_?db:null) : null };
 })();
 </script>
-<script src="data.js?v=20261203a"></script>
-<script src="imgs.js?v=20261203a"></script>
-<script src="rp.js?v=20261203a"></script>
+<script src="data.js?v=20261203b"></script>
+<script src="imgs.js?v=20261203b"></script>
+<script src="rp.js?v=20261203b"></script>
 <script>
 (function(){
 const ITEMS = window.SDR_ITEMS || [];
@@ -700,6 +723,15 @@ function dataNotes(web){
     '尺寸：依 DESCENTE GOLF 尺寸，括號內為對應字母尺寸；各色開放尺寸以原廠確認為準',
     '布料與成分：取自原廠主表，標「待確認」的比例以原廠吊牌為準'];
 }
+
+// 商品介紹（data.js intro／pts）與 26 年類似款對照（data.js r26，圖在 big/r26_*.jpg，取自 WHL 庫存系統商品圖）
+function introHTML(it){ if(!it.intro&&!it.ov) return ''; const pts=(it.pts||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  return `<div class="pintro"><h4>商品介紹</h4><p>${esc(it.intro||it.ov)}</p>${pts?`<ul>${pts}</ul>`:''}</div>`; }
+function r26HTML(it){ const L=it.r26||[]; if(!L.length) return '';
+  const cards=L.map(r=>{ const k='__r26_'+r.style; const img=r.img?`<button type="button" data-r26="${esc(k)}" aria-label="放大 ${esc(r.style)}"><img src="${big(r.img)}" alt="${esc(r.style)}" loading="lazy"></button>`:'<span class="ni">無圖</span>';
+    return `<div class="rc">${img}<div class="tx"><span class="lb">${esc(r.season)}</span>${r.pre?'<span class="lb" style="background:#7f6000">同品號前代</span>':''}<br><b>${esc(r.style)}</b> ${esc(r.zh)}<br><span class="pr">建議售價 NT$${fmt(r.price)}</span></div></div>`; }).join('');
+  return `<div class="r26"><h4>26 年類似款對照</h4><div class="rl">${cards}</div><p class="nt">僅供參考款式與價格帶，圖為 26 年商品其中一色。</p></div>`; }
+ITEMS.forEach(it=>(it.r26||[]).forEach(r=>{ const k='__r26_'+r.style; if(r.img&&!BY[k]) BY[k]={id:k,style:r.style,sku:r.style+'_26',en:r.en||r.style,zh:`${r.season} 類似款 ${r.style} ${r.zh}`,color:'',photos:[r.img],phcap:[`${r.season}｜NT$${Number(r.price).toLocaleString('en-US')}`],doll:''}; }));
 const PCC=new Map();
 function pcCrop(src,b){ const key=(src.length>300?src.length+src.slice(40,120):src)+'|'+b.join(); if(PCC.has(key)) return PCC.get(key);
   const pr=new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const W=im.naturalWidth,H=im.naturalHeight, x=b[0]*W,y=b[1]*H,w=Math.max(1,(b[2]-b[0])*W),h=Math.max(1,(b[3]-b[1])*H); const c=document.createElement('canvas'); c.width=Math.round(w); c.height=Math.round(h); const g=c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,x,y,w,h,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',.92)); }catch(e){ res(null); } }; im.onerror=()=>res(null); im.src=src; });
@@ -783,6 +815,22 @@ function picHTML(it){
   return `<img src="${h?big(h):src}" alt="${esc(it.en+' '+it.color)}" data-zoom="${h===pr[0]&&pr.length?'prod':h===it.doll?'doll':'photo'}" loading="lazy" decoding="async"${fb}${pc}>${sw}`;
 }
 let LB=null;
+// 放大檢視：右下角 放大／縮小／下載（2026-12-03 Marc）。放大後可拖曳移動、滾輪縮放、雙擊還原
+const ZM={s:1,x:0,y:0};
+function zmTools(){ return `<div class="zm-tools"><button type="button" data-zm="out" aria-label="縮小" title="縮小">－</button><button type="button" class="lv" data-zm="reset" title="還原">100%</button><button type="button" data-zm="in" aria-label="放大" title="放大">＋</button><button type="button" class="dl" data-zm="dl" title="下載這張圖">⤓ 下載</button></div>`; }
+function zmApply(){ const zi=document.querySelector('#overlay .zm-img'); if(!zi) return; const im=zi.querySelector('img'); if(!im) return; if(ZM.s<=1){ ZM.x=0; ZM.y=0; } im.style.transform=ZM.s>1?`translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`:''; zi.classList.toggle('zoomed',ZM.s>1); const lv=zi.querySelector('.zm-tools .lv'); if(lv) lv.textContent=Math.round(ZM.s*100)+'%'; }
+function zmReset(){ ZM.s=1; ZM.x=0; ZM.y=0; zmApply(); }
+function zmSet(s){ ZM.s=Math.min(5,Math.max(1,Math.round(s*100)/100)); zmApply(); }
+function lbCurKey(){ if(!LB) return null; const it=BY[LB.id]; return LB.kind==='doll'?it.doll:lbList(it,LB.kind)[LB.i]; }
+async function zmDownload(){ const it=BY[LB.id], h=lbCurKey(); if(!h) return; const n=LB.kind==='doll'?'款式圖':(LB.kind==='prod'?'商品圖':'實體圖')+(lbList(it,LB.kind).length>1?'_'+(LB.i+1):''); const name=`${it.sku||it.id}_${n}.jpg`;
+  try{ const r=await fetch(big(h)); if(!r.ok) throw 0; const b=await r.blob(); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },3000); }
+  catch(e){ window.open(big(h),'_blank','noopener'); } }
+{ let drag=null;
+  document.addEventListener('pointerdown',e=>{ const zi=e.target.closest('#overlay .zm-img.zoomed'); if(!zi||e.target.closest('.zm-tools')) return; drag={x:e.clientX,y:e.clientY,ox:ZM.x,oy:ZM.y}; zi.classList.add('drag'); e.preventDefault(); });
+  document.addEventListener('pointermove',e=>{ if(!drag) return; ZM.x=drag.ox+(e.clientX-drag.x); ZM.y=drag.oy+(e.clientY-drag.y); zmApply(); });
+  document.addEventListener('pointerup',()=>{ if(!drag) return; drag=null; document.querySelector('#overlay .zm-img')?.classList.remove('drag'); });
+  document.addEventListener('wheel',e=>{ const zi=e.target.closest('#overlay .zm-img'); if(!zi) return; e.preventDefault(); zmSet(ZM.s*(e.deltaY<0?1.15:1/1.15)); },{passive:false});
+  document.addEventListener('dblclick',e=>{ if(!e.target.closest('#overlay .zm-img')||e.target.closest('.zm-tools')) return; ZM.s>1?zmReset():zmSet(2.5); }); }
 function openLB(id,kind,ev){ const it=BY[id]; if(!lbList(it,kind).length) kind=['doll','prod','photo'].find(k=>lbList(it,k).length)||'doll'; LB={id,kind,i:0,ox:ev?ev.clientX:null,oy:ev?ev.clientY:null}; renderLB(true); }
 // 實體圖放大：圖片區高度沿用娃娃圖圖框高度（min(76vh,620px)），照片 contain 填滿高度；視窗寬度依照片比例收窄貼合（上下左右只留 8px 內距），
 // 最窄 300px 讓標題列／切換鈕／借圖說明可讀（文字換行），最寬 min(94vw,960px)；寬度不夠（手機）時改縮視窗高度貼合。用照片原始寬高（rp.js）同步計算，切換不閃動。直接用 2000px 原檔由瀏覽器縮小
@@ -809,9 +857,9 @@ function renderLB(anim){
   const cnt=(isP&&ph.length>1)?`<span class="zm-count">${LB.i+1}/${ph.length}</span>`:'';
   const style=(anim&&LB.ox!=null)?` style="transform-origin:${LB.ox}px ${LB.oy}px"`:'';
   const existing=document.querySelector('#overlay .zm');
-  if(existing && !anim){ existing.className='zm '+(isP?'photo':'doll'); const zi=existing.querySelector('.zm-img'); zi.innerHTML=img; existing.querySelector('.zm-nav').innerHTML=arrows; existing.querySelector('.zm-bar').innerHTML=`<span class="nm">${esc(it.zh||it.en)} ・ ${esc(it.color)}</span>${cap}${cnt}${tabs}`; fitPhoto(); return; }
-  $('#overlay').innerHTML=`<div class="zm-scrim" data-close><div class="zm ${isP?'photo':'doll'}" role="dialog" aria-label="商品圖片"${style}><button class="zm-x" data-close aria-label="關閉">×</button><div class="zm-img">${img}</div><div class="zm-nav">${arrows}</div>${(it.rpBorrow&&LB.kind==='photo')?`<div class="zm-note">${esc(it.rpBorrow)}</div>`:''}<div class="zm-bar"><span class="nm">${esc(it.zh||it.en)} ・ ${esc(it.color)}</span>${cap}${cnt}${tabs}</div></div></div>`;
-  fitPhoto();
+  if(existing && !anim){ existing.className='zm '+(isP?'photo':'doll'); const zi=existing.querySelector('.zm-img'); zi.innerHTML=img+zmTools(); zmReset(); existing.querySelector('.zm-nav').innerHTML=arrows; existing.querySelector('.zm-bar').innerHTML=`<span class="nm">${esc(it.zh||it.en)}${it.color?' ・ '+esc(it.color):''}</span>${cap}${cnt}${tabs}`; fitPhoto(); return; }
+  $('#overlay').innerHTML=`<div class="zm-scrim" data-close><div class="zm ${isP?'photo':'doll'}" role="dialog" aria-label="商品圖片"${style}><button class="zm-x" data-close aria-label="關閉">×</button><div class="zm-img">${img}${zmTools()}</div><div class="zm-nav">${arrows}</div>${(it.rpBorrow&&LB.kind==='photo')?`<div class="zm-note">${esc(it.rpBorrow)}</div>`:''}<div class="zm-bar"><span class="nm">${esc(it.zh||it.en)}${it.color?' ・ '+esc(it.color):''}</span>${cap}${cnt}${tabs}</div></div></div>`;
+  fitPhoto(); zmReset();
   if(anim&&LB.ox!=null){ const z=$('#overlay .zm'); const r=z.getBoundingClientRect(); z.style.transformOrigin=`${LB.ox-r.left}px ${LB.oy-r.top}px`; }
 }
 const SHARE={
@@ -860,7 +908,7 @@ function itemHTML(it){
       <div class="t1">${fitOf(it)?`<span class="fitB">${esc(fitOf(it))}</span>`:''}${it.theme&&it.theme!=='CORE'?`<span class="thmB">${esc(it.theme)}</span>`:''}<h3>${ttl(it)}</h3><span class="en">${sub2(it)}</span></div>
       <div class="meta"><span class="tag c">${esc(it.color)}${it.cc?' · '+esc(it.cc):''}</span>${it.cat?`<span class="tag">${esc(it.cat)}</span>`:''}${it.gen?`<span class="tag">${esc(it.gen)}</span>`:''}${it.act?`<span class="tag">${esc(it.act)}</span>`:''}${whenOf(it)?`<span class="tag">${esc(whenOf(it))}</span>`:''}</div>
       <div class="code">${esc(it.style||'')}${it.sku?' ／ '+esc(it.sku):''}${it.theme&&it.theme!=='CORE'?' ／ '+esc(it.theme)+(it.drop?' '+esc(it.drop):''):''}</div>
-      ${it.ov?`<p class="ov">${esc(it.ov)}</p>`:''}
+      ${introHTML(it)}${r26HTML(it)}
       ${webNote(it)?`<div class="note">${esc(webNote(it))}</div>`:''}
       <div class="btnrow">${(it.dt||it.tech||it.fab)?`<button class="more${open?' on':''}" data-more>${open?'收合':'看商品細節與材質'}</button>`:''}${refBtnHTML(it)}</div>
       ${open?`<div class="detail">${it.dt?`<div><h4>商品說明</h4><p>${esc(it.dt)}</p></div>`:''}${it.fab?`<div><h4>布料與成分</h4><p>${esc(String(it.fab))}</p></div>`:''}${(it.ovEn||it.dtEn)?`<details class="en-src"><summary>原廠英文說明</summary><p>${esc([it.ovEn,it.dtEn].filter(Boolean).join('\n\n'))}</p></details>`:''}</div>`:''}
@@ -900,7 +948,7 @@ function groupHTML(its){
       <div class="t1">${fitOf(it)?`<span class="fitB">${esc(fitOf(it))}</span>`:''}${it.theme&&it.theme!=='CORE'?`<span class="thmB">${esc(it.theme)}</span>`:''}<h3>${ttl(it)}</h3><span class="en">${sub2(it)}</span></div>
       <div class="meta"><span class="tag sgn">${cnt}</span>${it.cat?`<span class="tag">${esc(it.cat)}</span>`:''}${it.gen?`<span class="tag">${esc(it.gen)}</span>`:''}</div>
       <div class="code">${esc(it.style||'')}・${esc(it.sheet)}${it.act?'・'+esc(it.act):''}${whenOf(it)&&new Set(its.map(whenOf)).size===1?'・'+esc(whenOf(it)):''}</div>
-      ${it.ov?`<p class="ov">${esc(it.ov)}</p>`:''}
+      ${introHTML(it)}${r26HTML(it)}
       <div class="btnrow">${(it.dt||it.tech||it.fab)?`<button class="more${open?' on':''}" data-more>${open?'收合':'看商品細節與材質'}</button>`:''}${refBtnHTML(it)}</div>
       ${open?`<div class="detail">${it.dt?`<div><h4>商品說明</h4><p>${esc(it.dt)}</p></div>`:''}${it.fab?`<div><h4>布料與成分</h4><p>${esc(String(it.fab))}</p></div>`:''}${(it.ovEn||it.dtEn)?`<details class="en-src"><summary>原廠英文說明</summary><p>${esc([it.ovEn,it.dtEn].filter(Boolean).join('\n\n'))}</p></details>`:''}</div>`:''}
       ${refHTML(it)}
@@ -1035,10 +1083,13 @@ $('#list').addEventListener('click',e=>{
   const rg=e.target.closest('[data-refreg]'); if(rg){ setRefReg(rg.dataset.refreg,unit); return; }
   if(e.target.closest('[data-ref]')){ const st=BY[id].style; refOpen.has(st)?refOpen.delete(st):refOpen.add(st); keepPos(unit,()=>refRerender(st),'[data-ref]'); return; }
   if(e.target.closest('[data-more]')){ S.open.has(id)?S.open.delete(id):S.open.add(id); keepPos(unit,()=>rerenderUnit(BY[id].style),`[data-id="${CSS.escape(id)}"] [data-more]`); return; }
+  const rb=e.target.closest('[data-r26]'); if(rb){ openLB(rb.dataset.r26,'photo',e); return; }
   const p=e.target.closest('[data-pic]'); if(p){ openLB(id,p.dataset.pic,e); return; }
   const zm=e.target.closest('[data-zoom]'); if(zm){ openLB(id,zm.dataset.zoom||(BY[id].doll?'doll':'photo'),e); }
 });
 $('#overlay').addEventListener('click',e=>{
+  const zb=e.target.closest('[data-zm]');
+  if(LB && zb){ const v=zb.dataset.zm; if(v==='in') zmSet(ZM.s*1.5); else if(v==='out') zmSet(ZM.s/1.5); else if(v==='reset') zmReset(); else if(v==='dl') zmDownload(); return; }
   const a=e.target.closest('[data-lb]');
   const k=e.target.closest('[data-lbk]');
   if(LB && k){ LB.kind=k.dataset.lbk; LB.i=0; renderLB(false); return; }
