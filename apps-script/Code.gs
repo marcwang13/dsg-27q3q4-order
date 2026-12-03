@@ -33,6 +33,9 @@
  * Email 通知：每張新訂單／修改都會寄信到 NOTIFY_TO（多個收件人用逗號分隔，留空就不寄）
  */
 
+// 試算表：綁定的試算表優先；萬一專案沒綁定（getActiveSpreadsheet 回 null）就用 ID 開。2026-12-03 DSG 初版因專案未綁定導致送出失敗後加上
+const SHEET_ID = '18DQGA9ZASSMlexkqtikpw0qmtBjTo_emzm6isYOx7lU';
+function SS_() { return SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.openById(SHEET_ID); }
 const LOGO_URL = 'https://emerswhl-restock.surge.sh/brand/logo-full.png';
 const NOTIFY_TO = 'emerswhl-members@googlegroups.com';   // 11/11 起寄 EMERS WHL 會員群組（所有會員，排除只有體系權限）
 const REPLY_TO = 'emerswhlsystem.marc@gmail.com';   // 客人回信寄到系統信箱（群組只有系統能發文，不能當回信地址）
@@ -84,7 +87,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'list') {
     if (!adminOk_(p.key)) return json_({ error: 'forbidden' });
-    return json_({ orders: listOrders_(SpreadsheetApp.getActiveSpreadsheet()) });
+    return json_({ orders: listOrders_(SS_()) });
   }
   return ContentService.createTextOutput('DESCENTE GOLF 27Q3Q4 Early Buy 收單程式 v3 運作中');
 }
@@ -136,24 +139,24 @@ function doPost(e) {
     const acct = authEmail_(d && d.auth);
     if (d && d.action === 'mine') {
       if (!acct) return out_(JSON.stringify({ error: 'login_required' }));
-      return out_(JSON.stringify({ orders: listOrders_(SpreadsheetApp.getActiveSpreadsheet()).filter(o => o.account === acct) }));
+      return out_(JSON.stringify({ orders: listOrders_(SS_()).filter(o => o.account === acct) }));
     }
     if (d && d.action === 'cancel' && d.oid) {
       if (!acct) return out_('login_required');
-      return out_(cancel_(SpreadsheetApp.getActiveSpreadsheet(), String(d.oid), acct));
+      return out_(cancel_(SS_(), String(d.oid), acct));
     }
     if (d && d.action === 'member') return out_(JSON.stringify(memberOk_(d.ticket) ? { ok: true } : { error: 'forbidden' }));
-    if (d && d.action === 'list') { if (!staffOk_(d)) return out_(JSON.stringify({ error: 'forbidden' })); return out_(JSON.stringify({ orders: listOrders_(SpreadsheetApp.getActiveSpreadsheet()) })); }
-    if (d && d.action === 'admin_delete' && d.oid) return out_(staffOk_(d) ? cancel_(SpreadsheetApp.getActiveSpreadsheet(), String(d.oid), '', true) : 'forbidden');
-    if (d && d.action === 'status' && d.oid) return out_(staffOk_(d) ? setStatus_(SpreadsheetApp.getActiveSpreadsheet(), String(d.oid), String(d.status || '已確認')) : 'forbidden');
+    if (d && d.action === 'list') { if (!staffOk_(d)) return out_(JSON.stringify({ error: 'forbidden' })); return out_(JSON.stringify({ orders: listOrders_(SS_()) })); }
+    if (d && d.action === 'admin_delete' && d.oid) return out_(staffOk_(d) ? cancel_(SS_(), String(d.oid), '', true) : 'forbidden');
+    if (d && d.action === 'status' && d.oid) return out_(staffOk_(d) ? setStatus_(SS_(), String(d.oid), String(d.status || '已確認')) : 'forbidden');
     if (d && d.action === 'admin_save') {
       if (!staffOk_(d)) return out_('forbidden');
       if (!d.oid || !Array.isArray(d.lines)) return out_('invalid');
-      return out_(saveOrder_(SpreadsheetApp.getActiveSpreadsheet(), d, '', true));
+      return out_(saveOrder_(SS_(), d, '', true));
     }
     if (!d || !d.oid || !Array.isArray(d.lines)) return out_('invalid');
     if (!acct) return out_('login_required');
-    return out_(saveOrder_(SpreadsheetApp.getActiveSpreadsheet(), d, acct, false));
+    return out_(saveOrder_(SS_(), d, acct, false));
   } catch (err) {
     return out_('error: ' + err);
   } finally {
@@ -355,7 +358,7 @@ function writeOrderTab_(ss, log, oid, m, rows) {
 
 // 用「訂單」＋「明細」把每張訂單的分頁重建一次（第一次安裝或手動整理時在編輯器執行）
 function rebuildOrderTabs() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SS_();
   const os = sheet_(ss, '訂單', ORDER_HEAD), ls = sheet_(ss, '明細', LINE_HEAD), log = logSheet_(ss);
   const on = os.getLastRow(), ln = ls.getLastRow();
   if (on < 2) return;
