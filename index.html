@@ -293,6 +293,19 @@ main{padding-block:12px}
 .sgrp{border:1.5px solid color-mix(in srgb,var(--acc) 50%,var(--line));border-radius:var(--r);background:var(--surface);overflow:hidden}
 .sg-h{padding:10px 12px;display:flex;flex-direction:column;gap:4px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--acc-soft) 45%,var(--surface))}
 .sg-h .ref{margin-top:4px}
+.sg-h{position:relative}
+.pblk{position:absolute;top:10px;right:12px;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px;padding-left:14px;border-left:1px solid var(--line)}
+.pblk small{font-size:11px;color:var(--muted)}
+.pblk b{font-family:var(--f-mono);font-size:24px;font-weight:600;line-height:1.15;color:var(--fg);letter-spacing:-.01em}
+.pblk.tbd b{font-size:16px;color:var(--warn)}
+.sg-h>.t1,.sg-h>.meta,.sg-h>.code{padding-right:190px}
+.pbig{font-size:20px;font-weight:600}
+.subamt{margin-left:8px;font-family:var(--f-mono);color:var(--fg);font-weight:600;font-size:13px}
+.sg-tot{display:flex;justify-content:flex-end;gap:14px;padding:8px 14px;font-size:12px;color:var(--muted)}
+.sg-tot:empty{display:none}
+.sg-tot b{color:var(--fg)}
+.sg-tot .mono{font-family:var(--f-mono)}
+@media (max-width:760px){.pblk{position:static;align-items:flex-start;border-left:0;padding-left:0;order:-1}.pblk b{font-size:20px}.sg-h>.t1,.sg-h>.meta,.sg-h>.code{padding-right:0}}
 .tag.sgn{background:var(--acc-soft);color:var(--acc);font-weight:600}
 .sgrp .item.row{border:0;border-radius:0;border-bottom:1px solid var(--line);padding:10px 12px}
 .sgrp .item.row:last-child{border-bottom:0}
@@ -930,7 +943,17 @@ function matrixHTML(it,sh){
   const colT=fullSizes(it).map(z=>{ let t=0; S.br.forEach(b=>{ t+=(((S.bq[b.id]||{})[it.id]||{})[z])||0; }); return `<td data-ct="${esc(z)}">${t||''}</td>`; }).join('');
   return `<div class="mx-wrap"><table class="mx"><thead><tr><th class="bn">分店</th>${head}<th>合計</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th class="bn">合計</th>${colT}<td data-ctt>${itemQty(it.id)||''}</td></tr></tfoot></table></div>`;
 }
-function subHTML(it){ const tq=itemQty(it.id); if(!tq) return '&nbsp;'; let s=`${S.chain?'全部分店 ':'小計 '}<b>${tq}</b> 件`; return s; }
+function ntd(n){ return 'NT$ '+Number(n).toLocaleString('en-US'); }
+const UK=x=>x.grp||x.style;
+function priceHTML(it){ return it.price?`<small>建議售價</small><b class="pbig">${ntd(it.price)}</b>`:'<small>定價待定</small>'; }
+function grpTotHTML(it0){ const k=UK(it0); let q=0,a=0; ITEMS.forEach(x=>{ if(UK(x)!==k) return; const n=itemQty(x.id); q+=n; a+=n*(x.price||0); }); return q?`本款合計 <b>${q}</b> 件${a?`<b class="mono">${ntd(a)}</b>`:''}`:''; }
+function grpPriceBlk(its){ const all=ITEMS.filter(x=>UK(x)===UK(its[0])); const p=[...new Set(all.map(x=>x.price||0))], v=p.filter(Boolean); let big,small;
+  if(!v.length){ big='定價待定'; small='台灣定價待公告'; }
+  else if(p.length===1){ big=ntd(v[0]); small=all.length>1?`${all.length} 色同價`:''; }
+  else { big=ntd(Math.min(...v))+(v.length>1?'～'+Math.max(...v).toLocaleString('en-US'):''); small=p.includes(0)?'部分顏色定價待定':'各色價格不同，見顏色列'; }
+  return `<div class="pblk${v.length?'':' tbd'}"><small>台灣建議售價</small><b>${big}</b>${small?`<small>${small}</small>`:''}</div>`; }
+function rowPrice(it){ return ITEMS.some(x=>UK(x)===UK(it)&&(x.price||0)!==(it.price||0))?`<div class="price">${priceHTML(it)}</div>`:''; }
+function subHTML(it){ const tq=itemQty(it.id); if(!tq) return '&nbsp;'; let s=`${S.chain?'全部分店 ':'小計 '}<b>${tq}</b> 件`; if(it.price) s+=`<span class="subamt">${ntd(tq*it.price)}</span>`; return s; }
 function itemHTML(it){
   const q=curQ()[it.id]||{}; const tq=itemQty(it.id);
   const open=S.open.has(it.id);
@@ -950,7 +973,7 @@ function itemHTML(it){
     </div>
     ${refHTML(it)}
     <div class="order">
-      <div class="ordtop"><div class="price"><small>建議售價</small>NT$${fmt(it.price)}</div><div class="sub" data-sub>${subHTML(it)}</div></div>
+      <div class="ordtop"><div class="price">${priceHTML(it)}</div><div class="sub" data-sub>${subHTML(it)}</div></div>
       
       ${sizesBlock}
       
@@ -970,7 +993,7 @@ function rowHTML(it){
       ${webNote(it)?`<div class="note">${esc(webNote(it))}</div>`:''}
     </div>
     <div class="order">
-      <div class="ordtop"><div class="price"><small>建議售價</small>NT$${fmt(it.price)}</div><div class="sub" data-sub>${subHTML(it)}</div></div>
+      <div class="ordtop">${rowPrice(it)}<div class="sub" data-sub>${subHTML(it)}</div></div>
       ${sizesBlock}
     </div>
   </article>`;
@@ -980,6 +1003,7 @@ function groupHTML(its){
   const cnt=its.length<total?`同款 ${total} 色・顯示 ${its.length} 色`:`同款 ${total} 色`;
   return `<div class="sgrp" data-unit="${esc(it.style)}">
     <div class="sg-h" data-id="${esc(it.id)}">
+      ${grpPriceBlk(its)}
       <div class="t1">${fitOf(it)?`<span class="fitB">${esc(fitOf(it))}</span>`:''}${it.theme&&it.theme!=='CORE'?`<span class="thmB">${esc(it.theme)}</span>`:''}<h3>${ttl(it)}</h3><span class="en">${sub2(it)}</span></div>
       <div class="meta"><span class="tag sgn">${cnt}</span>${it.cat?`<span class="tag">${esc(it.cat)}</span>`:''}${it.gen?`<span class="tag">${esc(it.gen)}</span>`:''}</div>
       <div class="code">${esc(it.style||'')}・${esc(it.sheet)}${it.act?'・'+esc(it.act):''}${whenOf(it)&&new Set(its.map(whenOf)).size===1?'・'+esc(whenOf(it)):''}</div>
@@ -989,6 +1013,7 @@ function groupHTML(its){
       ${refHTML(it)}
     </div>
     ${its.map(rowHTML).join('')}
+    <div class="sg-tot" data-gtot>${grpTotHTML(it)}</div>
   </div>`;
 }
 function unitHTML(its){ return its.length>1?groupHTML(its):itemHTML(its[0]); }
@@ -1106,6 +1131,7 @@ $('#list').addEventListener('input',e=>{
   const tq=itemQty(id), it=BY[id];
   card.classList.toggle('has',!!tq);
   card.querySelector('[data-sub]').innerHTML = subHTML(it);
+  { const g=card.closest('.sgrp'); const gt=g&&g.querySelector('[data-gtot]'); if(gt) gt.innerHTML=grpTotHTML(it); }
   if(inp.dataset.brq){ const b=inp.dataset.brq; const m=(S.bq[b]||{})[id]||{}; let t=0; for(const z in m) t+=m[z]; const bt=card.querySelector(`[data-bt="${b}"]`); if(bt) bt.textContent=t||''; let ct=0; S.br.forEach(x=>{ ct+=(((S.bq[x.id]||{})[id]||{})[sz])||0; }); const c=card.querySelector(`[data-ct="${CSS.escape(sz)}"]`); if(c) c.textContent=ct||''; const ctt=card.querySelector('[data-ctt]'); if(ctt) ctt.textContent=tq||''; }
   saveDraft(); renderTally(); renderTabsDots(); renderBranchBar();
 });
