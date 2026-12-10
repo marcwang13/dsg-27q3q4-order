@@ -27,3 +27,5 @@ python3 tools/build_data.py <DSG_27Q3Q4_PREORDER_APP.xlsx> "<SAMPLE PHOTO 資料
 - 2026-12-03（Claude）：初版建置。
 - 2026-12-03（Claude）：接上收單後台（Apps Script 部署 v1）；卡片加「商品介紹」與「26 年類似款對照」（`build_data.py` 的 INTRO／R26，圖取自 WHL `site/images/photo`）；放大檢視右下角加放大／縮小／下載（滾輪、拖曳、雙擊）。
 - 2026-12-03（Claude）：下單教學影片 2 分 08 秒（小E DSG 海軍藍 #3d64b0），製作腳本在 `tools/video/`（cap.py 拍畫面→tts.py 旁白→render.py 出片），影片檔不進 repo。
+- 2026-12-10（Claude）：收單後台修好上線（Apps Script 部署 v3，網址不變，config.js 填回 SUBMIT_URL）。雷根（大巨蛋、新崛江）、動力（新竹巨城、台中LaLaport）用 Excel 訂單本下單，業務代轉：在編輯器跑一次性函式 `importOffline1210` 寫成兩張連鎖分店單 DSGEB27-X-LG（47 件 361,360）、DSGEB27-X-DL（24 件 174,720），不寄信。這個函式留在線上 Code.gs 內，repo 版沒放訂單資料。
+
