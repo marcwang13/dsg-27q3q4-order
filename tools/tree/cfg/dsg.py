@@ -3,7 +3,7 @@ TITLE='DESCENTE GOLF 27Q3Q4 Early Buy 系列樹狀圖'; WM='DESCENTE GOLF'; H1='
 LINK='https://marcwang13.github.io/dsg-27q3q4-order/'; PDF='DSG_27Q3Q4_EarlyBuy_系列樹狀圖.pdf'
 ROOT='DESCENTE GOLF 27Q3Q4'; ROOTSUB='Early Buy 換季款'; COLS=2
 SALES_BRAND='DESCENTE GOLF'; SALES_CHAINS=('直營','動力','雷根'); TOP_SALES=[('APP','服裝','#0a3f94')]
-FOOT='資料來源：DESCENTE GOLF 27Q3Q4 Early Buy 訂貨系統，2026/12 版。品類銷售佔比＝WHL 系統直營門市＋經銷（動力、雷根）2025/12–2026/11。建議售價＝台灣建議售價（NTD）。角色標籤為艾盟仕內部判斷，供選貨參考。'
+FOOT='資料來源：DESCENTE GOLF 27Q3Q4 Early Buy 訂貨系統，2026/12 版。品類銷售佔比＝WHL 系統專賣店2025/12–2026/11。建議售價＝台灣建議售價（NTD）。角色標籤為艾盟仕內部判斷，供選貨參考。'
 G={'男':'男款','女':'女款'}
 def series(x):
     c=x['cat']; g=G[x['gen']]
